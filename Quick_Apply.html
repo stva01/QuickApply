@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quick Apply — Satva Shah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #151820;
+    --surface-2: #1c2030;
+    --border: #252a3a;
+    --accent: #4f8ef7;
+    --accent-dim: rgba(79,142,247,0.12);
+    --green: #34d399;
+    --green-dim: rgba(52,211,153,0.12);
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+    --tag-bg: #1e2535;
+    --font-mono: 'DM Mono', monospace;
+    --font-display: 'Syne', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 58px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--text-dim); font-weight: 600; font-size: 13px; margin-left: 10px; letter-spacing: 0; }
+
+  /* ---- NAV ---- */
+  nav {
+    display: flex;
+    gap: 4px;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .nav-btn:hover { color: var(--text); background: var(--surface-2); }
+  .nav-btn.active { color: var(--accent); background: var(--accent-dim); }
+
+  /* ---- LAYOUT ---- */
+  main {
+    flex: 1;
+    padding: 32px;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* ---- SECTION PANEL ---- */
+  .section-panel { display: none; }
+  .section-panel.active { display: block; animation: fadeIn 0.18s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .panel-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 24px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .panel-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    margin-left: 8px;
+  }
+
+  /* ---- DATA TABLE ---- */
+  .data-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+
+  .table-header {
+    padding: 10px 20px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .data-row {
+    display: flex;
+    align-items: center;
+    padding: 11px 20px;
+    border-bottom: 1px solid var(--border);
+    gap: 16px;
+    transition: background 0.12s;
+  }
+  .data-row:last-child { border-bottom: none; }
+  .data-row:hover { background: var(--surface-2); }
+
+  .row-label {
+    flex: 0 0 200px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .row-value {
+    flex: 1;
+    color: var(--text);
+    font-size: 13.5px;
+    word-break: break-word;
+  }
+
+  .row-value a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .row-value a:hover { text-decoration: underline; }
+
+  .btn-copy {
+    flex: 0 0 72px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 6px 0;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .btn-copy:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+  .btn-copy.copied { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+
+  /* ---- PROJECT / WORKEX CARDS ---- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .card:hover { border-color: #2e3650; }
+
+  .card-header {
+    padding: 14px 20px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .card-title {
+    flex: 1;
+    font-family: var(--font-display);
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .card-tag {
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+  }
+  .card-tag.accent { color: var(--accent); border-color: rgba(79,142,247,0.3); background: var(--accent-dim); }
+
+  .card-body {
+    display: flex;
+    gap: 16px;
+    padding: 16px 20px;
+    align-items: flex-start;
+  }
+
+  .card-desc {
+    flex: 1;
+    color: var(--text-dim);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .card-actions {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  .btn-copy-large {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    min-width: 100px;
+    text-align: center;
+  }
+  .btn-copy-large:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+  .btn-copy-large.copied { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+
+  .btn-link {
+    background: none;
+    border: 1px solid rgba(79,142,247,0.3);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+    display: inline-block;
+    min-width: 100px;
+    text-align: center;
+  }
+  .btn-link:hover { background: var(--accent-dim); }
+
+  /* ---- RESUME SECTION ---- */
+  .resume-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    text-align: center;
+  }
+
+  .resume-icon {
+    width: 56px;
+    height: 56px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(79,142,247,0.3);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .resume-icon svg { width: 28px; height: 28px; stroke: var(--accent); }
+
+  .resume-desc {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 420px;
+  }
+
+  .btn-drive {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 11px 24px;
+    border-radius: 7px;
+    text-decoration: none;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-drive:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  .subheading {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 28px 0 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Satva Shah <span>Quick Apply</span></div>
+  <nav>
+    <button class="nav-btn active" onclick="showSection('personal')">Personal</button>
+    <button class="nav-btn" onclick="showSection('education')">Education</button>
+    <button class="nav-btn" onclick="showSection('projects')">Projects</button>
+    <button class="nav-btn" onclick="showSection('workex')">Work Ex</button>
+    <button class="nav-btn" onclick="showSection('resume')">Resume</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- PERSONAL -->
+  <div class="section-panel active" id="section-personal">
+    <div class="panel-title">Personal Information</div>
+    <div class="data-table">
+      <div class="table-header">Identity</div>
+      <div class="data-row"><div class="row-label">Full Name</div><div class="row-value" id="v-name">Satva Pragnesh Shah</div><button class="btn-copy" onclick="cp('v-name',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Date of Birth</div><div class="row-value" id="v-dob">30 / 05 / 2005</div><button class="btn-copy" onclick="cp('v-dob',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Mother's Name</div><div class="row-value" id="v-mom">Kalpana Shah</div><button class="btn-copy" onclick="cp('v-mom',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Father's Name</div><div class="row-value" id="v-dad">Pragnesh Shah</div><button class="btn-copy" onclick="cp('v-dad',this)">Copy</button></div>
+    </div>
+    <div class="data-table">
+      <div class="table-header">Contact &amp; Address</div>
+      <div class="data-row"><div class="row-label">Mobile</div><div class="row-value" id="v-mob">8657824727</div><button class="btn-copy" onclick="cp('v-mob',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Backup Mobile</div><div class="row-value" id="v-mob2">9820066991</div><button class="btn-copy" onclick="cp('v-mob2',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Primary Email</div><div class="row-value" id="v-email1">satvalite@gmail.com</div><button class="btn-copy" onclick="cp('v-email1',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Secondary Email</div><div class="row-value" id="v-email2">satvashah69@gmail.com</div><button class="btn-copy" onclick="cp('v-email2',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Address</div><div class="row-value" id="v-addr">Devidas Road, Borivali (W)</div><button class="btn-copy" onclick="cp('v-addr',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">City / State</div><div class="row-value" id="v-city">Mumbai, Maharashtra</div><button class="btn-copy" onclick="cp('v-city',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Pin Code</div><div class="row-value" id="v-pin">400103</div><button class="btn-copy" onclick="cp('v-pin',this)">Copy</button></div>
+    </div>
+  </div>
+
+  <!-- EDUCATION -->
+  <div class="section-panel" id="section-education">
+    <div class="panel-title">Education</div>
+    <div class="data-table">
+      <div class="table-header">10th — ICSE</div>
+      <div class="data-row"><div class="row-label">School</div><div class="row-value" id="v-school">Cambridge School</div><button class="btn-copy" onclick="cp('v-school',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Board</div><div class="row-value" id="v-board">ICSE</div><button class="btn-copy" onclick="cp('v-board',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Percentage</div><div class="row-value" id="v-10pct">85.57%</div><button class="btn-copy" onclick="cp('v-10pct',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Year of Passing</div><div class="row-value" id="v-10yr">2021</div><button class="btn-copy" onclick="cp('v-10yr',this)">Copy</button></div>
+    </div>
+    <div class="data-table">
+      <div class="table-header">Diploma</div>
+      <div class="data-row"><div class="row-label">College</div><div class="row-value" id="v-dipcol">Shri Bhagubai Mafatlal Polytechnic and College of Engineering</div><button class="btn-copy" onclick="cp('v-dipcol',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Percentage</div><div class="row-value" id="v-dippct">93.86%</div><button class="btn-copy" onclick="cp('v-dippct',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">CGPA</div><div class="row-value" id="v-dipcgpa">9.39</div><button class="btn-copy" onclick="cp('v-dipcgpa',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Year of Passing</div><div class="row-value" id="v-dipyr">2024</div><button class="btn-copy" onclick="cp('v-dipyr',this)">Copy</button></div>
+    </div>
+    <div class="data-table">
+      <div class="table-header">B.Tech — Dwarkadas J Sanghvi College of Engineering</div>
+      <div class="data-row"><div class="row-label">Course</div><div class="row-value" id="v-course">Computer Engineering with Honors in Data Science</div><button class="btn-copy" onclick="cp('v-course',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">College</div><div class="row-value" id="v-college">Dwarkadas J Sanghvi College of Engineering</div><button class="btn-copy" onclick="cp('v-college',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Roll No.</div><div class="row-value" id="v-roll">C193</div><button class="btn-copy" onclick="cp('v-roll',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">SAP ID</div><div class="row-value" id="v-sap">6004240015</div><button class="btn-copy" onclick="cp('v-sap',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Batch</div><div class="row-value" id="v-batch">2023 – 2027</div><button class="btn-copy" onclick="cp('v-batch',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Year of Joining</div><div class="row-value" id="v-joinyear">2024</div><button class="btn-copy" onclick="cp('v-joinyear',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Overall CGPA</div><div class="row-value" id="v-cgpa">9.37</div><button class="btn-copy" onclick="cp('v-cgpa',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Sem 3 CGPA</div><div class="row-value" id="v-s3">9.23</div><button class="btn-copy" onclick="cp('v-s3',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Sem 4 CGPA</div><div class="row-value" id="v-s4">9.60</div><button class="btn-copy" onclick="cp('v-s4',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Sem 5 CGPA</div><div class="row-value" id="v-s5">9.29</div><button class="btn-copy" onclick="cp('v-s5',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Active KTs</div><div class="row-value" id="v-akt">0</div><button class="btn-copy" onclick="cp('v-akt',this)">Copy</button></div>
+      <div class="data-row"><div class="row-label">Dead KTs</div><div class="row-value" id="v-dkt">0</div><button class="btn-copy" onclick="cp('v-dkt',this)">Copy</button></div>
+    </div>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="section-panel" id="section-projects">
+    <div class="panel-title">Projects</div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">F1 Data Engineering Pipeline</div>
+        <span class="card-tag accent">AWS / Snowflake / dbt</span>
+      </div>
+      <div class="card-body">
+        <div class="card-desc" id="p1-desc">Built a production-grade Medallion architecture on AWS, extracting post-race data from 3 sources into S3 and transforming it using PySpark on AWS Glue. Designed a Snowflake star schema with dbt incremental models and SCD Type 2 implementation, created Power BI reporting marts, and integrated an MCP semantic layer enabling natural language LLM queries over the warehouse.</div>
+        <div class="card-actions">
+          <button class="btn-copy-large" onclick="cp('p1-desc',this)">Copy Desc</button>
+          <a class="btn-link" href="https://github.com/stva01/ETL_F1" target="_blank">GitHub</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">VoiceCart — Multilingual AI Order Assistant</div>
+        <span class="card-tag accent">OpenAI / RAG / WhatsApp</span>
+      </div>
+      <div class="card-body">
+        <div class="card-desc" id="p2-desc">Engineered a full-stack AI assistant with React web interface and WhatsApp integration for automated order placement across 98 regional language variants. Integrated OpenAI Whisper, Groq inference, and a RAG pipeline with vector embeddings for semantic inventory search, achieving sub-2 second end-to-end response times.</div>
+        <div class="card-actions">
+          <button class="btn-copy-large" onclick="cp('p2-desc',this)">Copy Desc</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Global M&amp;A Deal Activity Dashboard</div>
+        <span class="card-tag accent">Power BI / Excel / DAX</span>
+      </div>
+      <div class="card-body">
+        <div class="card-desc" id="p3-desc">Cleaned and modeled a 10,000+ row M&amp;A transactions dataset using Excel to classify regions, deal types, and transaction size tiers. Designed a Power BI dashboard with DAX measures for deal completion rates, quarterly trends, and transaction value analysis.</div>
+        <div class="card-actions">
+          <button class="btn-copy-large" onclick="cp('p3-desc',this)">Copy Desc</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORK EX -->
+  <div class="section-panel" id="section-workex">
+    <div class="panel-title">Work Experience</div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Eagle Industrial Services Pvt. Ltd.</div>
+        <span class="card-tag">DevOps Intern</span>
+      </div>
+      <div class="card-body">
+        <div class="card-desc" id="we1-desc">Engineered a GitHub Actions CI/CD pipeline for an 8-module microservice repository using matrix strategy for parallelized builds and independent deployments. Containerized a YOLO-based pipeline using Docker and Kubernetes, provisioned GCP infrastructure with Terraform, and integrated PostgreSQL data pipelines with environment-specific access controls.</div>
+        <div class="card-actions">
+          <button class="btn-copy-large" onclick="cp('we1-desc',this)">Copy Desc</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Senkusha Technologies</div>
+        <span class="card-tag">Backend Developer Intern</span>
+      </div>
+      <div class="card-body">
+        <div class="card-desc" id="we2-desc">Built a multi-agent LLM orchestration platform with tool calling and RAG-based context grounding while enforcing controlled database access through stored procedure-based agent tools. Architected a Redis Streams, Celery, and FastAPI multi-worker pipeline delivering 2.2x concurrency, 1.7x throughput, and 150 RPS under load, and implemented multilingual translation across 98 regional language variants.</div>
+        <div class="card-actions">
+          <button class="btn-copy-large" onclick="cp('we2-desc',this)">Copy Desc</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Senkusha Technologies</div>
+        <span class="card-tag">Junior Developer Intern</span>
+      </div>
+      <div class="card-body">
+        <div class="card-desc" id="we3-desc">Developed a RabbitMQ and Golang-based messaging system for push notifications, SMS, and email delivery. Designed and optimized PostgreSQL schemas with indexing and connection pooling to improve application performance and scalability.</div>
+        <div class="card-actions">
+          <button class="btn-copy-large" onclick="cp('we3-desc',this)">Copy Desc</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESUME -->
+  <div class="section-panel" id="section-resume">
+    <div class="panel-title">Resume</div>
+    <div class="resume-card">
+      <div class="resume-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10 9 9 9 8 9"/>
+        </svg>
+      </div>
+      <div class="panel-title" style="font-size:18px; margin-bottom:4px; border:none;">Resume Files on Google Drive</div>
+      <div class="resume-desc">All resume versions are stored in your Drive folder. Open it to pick the right one for the role you are applying to.</div>
+      <a class="btn-drive" href="https://drive.google.com/drive/folders/1DDX1jwek5PQFlVl7J0j8jVxvrJksl0XC?usp=sharing" target="_blank">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 20q-2.275 0-3.887-1.575T1 14.575q0-1.95 1.175-3.475T5.25 9.15q.375-2.35 2.125-3.75T11.5 4q2.7 0 4.6 1.875T18 10.5v.5q1.725-.05 2.863 1.063T22 14.9q0 1.65-1.175 2.875T17.5 19h-11z"/></svg>
+        Open Drive Folder
+      </a>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  function showSection(id) {
+    document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('section-' + id).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+
+  function cp(elId, btn) {
+    const text = document.getElementById(elId).innerText.trim();
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.innerText;
+      btn.innerText = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.innerText = orig; btn.classList.remove('copied'); }, 2000);
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const orig = btn.innerText;
+      btn.innerText = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.innerText = orig; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
